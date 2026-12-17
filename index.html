@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MyFunds helps students plan budgets, track expenses and build better money habits.">
+  <meta name="theme-color" content="#101512">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=1">
+  <link rel="apple-touch-icon" href="favicon.svg?v=1">
+  <title>MyFunds — Student Budget Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=16">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js?v=6" defer></script>
+</head>
+<body>
+
+  <section class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <a class="brand auth-brand" href="#" aria-label="MyFunds home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M9 28V12.5c0-1.1 1.4-1.6 2.1-.7l8.9 10.4 8.9-10.4c.7-.9 2.1-.4 2.1.7V28" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.5 28.5 31 23l5.2 5.2" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".0"/></svg></span>
+        <span class="brand-name">My<span>Funds</span></span>
+      </a>
+      <p class="section-kicker" id="auth-kicker">YOUR MONEY, IN ONE PLACE</p>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="auth-subtitle" id="auth-subtitle">Sign in to access your personal money dashboard.</p>
+      <form id="auth-form">
+        <div class="form-field" id="auth-name-field" hidden>
+          <label for="auth-name">Full name</label>
+          <input id="auth-name" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Your name">
+        </div>
+        <div class="form-field">
+          <label for="auth-email">Email address</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-field">
+          <label for="auth-password">Password</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required>
+        </div>
+        <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+        <button class="button button-primary auth-submit" id="auth-submit" type="submit">Sign in</button>
+      </form>
+      <div class="guest-divider"><span>OR</span></div>
+      <button class="button button-secondary guest-button" id="continue-guest" type="button">Continue as guest</button>
+      <p class="guest-caption">Try MyFunds without an account. Your data stays on this browser.</p>
+      <button class="auth-text-button" id="forgot-password" type="button">Forgot password?</button>
+      <p class="auth-switch-copy"><span id="auth-switch-label">New to MyFunds?</span> <button class="auth-text-button" id="auth-switch" type="button">Create an account</button></p>
+    </div>
+  </section>
+
+  <div id="app-notice" class="app-notice" role="status" aria-live="polite" hidden></div>
+  <div class="app-shell" hidden>
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="MyFunds home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><path d="M9 28V12.5c0-1.1 1.4-1.6 2.1-.7l8.9 10.4 8.9-10.4c.7-.9 2.1-.4 2.1.7V28" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M25.5 28.5 31 23l5.2 5.2" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".0"/></svg></span>
+        <span class="brand-name">My<span>Funds</span></span>
+      </a>
+
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav class="nav-menu">
+        <a class="nav-link active" href="#overview" aria-current="page">
+          <span class="nav-icon" aria-hidden="true">◫</span><span>Overview</span>
+        </a>
+        <a class="nav-link" href="#transactions">
+          <span class="nav-icon" aria-hidden="true">↕</span><span>Transactions</span>
+        </a>
+        <a class="nav-link" href="#budgets">
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Budgets</span>
+        </a>
+        <a class="nav-link" href="#savings">
+          <span class="nav-icon" aria-hidden="true">◎</span><span>Savings goals</span>
+        </a>
+        <a class="nav-link" href="#reports">
+          <span class="nav-icon" aria-hidden="true">▥</span><span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="tip-card">
+          <span class="tip-icon" aria-hidden="true">✦</span>
+          <p class="tip-title">Small steps add up.</p>
+          <p class="tip-copy">Keep track of today’s spending to make tomorrow easier.</p>
+        </div>
+        <div class="profile">
+          <div class="avatar" id="profile-avatar" aria-hidden="true">M</div>
+          <div class="profile-copy">
+            <strong id="profile-name">MyFunds user</strong>
+            <span id="profile-email">Personal workspace</span>
+          </div>
+          <button class="profile-signout" id="guest-create-account" type="button" hidden>Create account</button>
+          <button class="profile-signout" id="sign-out" type="button">Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="current-date">YOUR MONEY, IN ONE PLACE</p>
+          <h1 id="dashboard-greeting">Good day <span aria-hidden="true">✦</span></h1>
+          <p class="page-subtitle">Here’s a clear picture of how your money is doing.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-button" type="button" aria-label="Notifications" title="Notifications">♧</button>
+          <button class="button button-primary" type="button" id="open-transaction-modal">
+            <span aria-hidden="true">＋</span> Add transaction
+          </button>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="Financial summary">
+        <article class="summary-card balance-card">
+          <div class="card-heading">
+            <span class="card-label">Total balance</span>
+            <span class="card-symbol" aria-hidden="true">◉</span>
+          </div>
+          <p class="summary-amount" id="total-balance">GH₵ 0.00</p>
+          <p class="summary-note"><span class="positive-dot"></span> Your current available balance</p>
+          <div class="balance-decoration" aria-hidden="true"></div>
+        </article>
+
+        <article class="summary-card">
+          <div class="card-heading">
+            <span class="card-label">Total income</span>
+            <span class="metric-icon income-icon" aria-hidden="true">↙</span>
+          </div>
+          <p class="summary-amount" id="total-income">GH₵ 0.00</p>
+          <p class="summary-note">Money received</p>
+        </article>
+
+        <article class="summary-card">
+          <div class="card-heading">
+            <span class="card-label">Total expenses</span>
+            <span class="metric-icon expense-icon" aria-hidden="true">↗</span>
+          </div>
+          <p class="summary-amount" id="total-expenses">GH₵ 0.00</p>
+          <p class="summary-note">Money spent</p>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel spending-panel" id="reports">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">YOUR ACTIVITY</p>
+              <h2>Spending overview</h2>
+            </div>
+            <label class="select-wrap">
+              <span class="sr-only">Choose spending period</span>
+              <select id="spending-period" aria-label="Spending period">
+                <option value="month">This month</option>
+                <option value="week">This week</option>
+                <option value="year">This year</option>
+              </select>
+            </label>
+          </div>
+          <div class="chart-summary">
+            <div>
+              <span class="muted-label">Total spent</span>
+              <strong id="period-expenses">GH₵ 0.00</strong>
+            </div>
+            <span class="chart-legend"><i></i> Expenses</span>
+          </div>
+          <div class="chart-placeholder" id="spending-chart" role="img" aria-label="Spending chart will appear here when transactions are added.">
+            <div class="chart-grid-lines" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <div class="empty-chart">
+              <span class="empty-chart-icon" aria-hidden="true">▥</span>
+              <p>Your spending chart will appear here</p>
+              <span>Add a few expenses to see your activity.</span>
+            </div>
+          </div>
+          <div class="chart-axis" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        </article>
+
+        <article class="panel budget-panel" id="budgets">
+          <div class="panel-header">
+            <div>
+              <p class="section-kicker">SPENDING PLAN</p>
+              <h2>Budget limits</h2>
+            </div>
+            <button class="text-link text-link-button" type="button" id="manage-budgets-button">Manage <span aria-hidden="true">↗</span></button>
+          </div>
+          <div class="budget-empty" id="budget-list">
+            <div class="empty-state-icon" aria-hidden="true">▤</div>
+            <strong>No budgets set yet</strong>
+            <p>Create category limits to keep your spending on track.</p>
+            <button class="button button-secondary" type="button" id="create-budget-button">＋ Create a budget</button>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel transactions-panel" id="transactions">
+        <div class="panel-header transactions-heading">
+          <div>
+            <p class="section-kicker">THE LATEST</p>
+            <h2>Recent transactions</h2>
+          </div>
+          <div class="transaction-tools">
+            <label class="search-box">
+              <span aria-hidden="true">⌕</span>
+              <span class="sr-only">Search transactions</span>
+              <input type="search" id="transaction-search" placeholder="Search transactions..." autocomplete="off">
+            </label>
+            <label class="select-wrap filter-select">
+              <span class="sr-only">Filter transactions</span>
+              <select id="transaction-filter" aria-label="Filter transactions">
+                <option value="all">All activity</option>
+                <option value="income">Income</option>
+                <option value="expense">Expenses</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="transactions-table">
+            <thead>
+              <tr>
+                <th scope="col">DESCRIPTION</th>
+                <th scope="col">CATEGORY</th>
+                <th scope="col">DATE</th>
+                <th scope="col">AMOUNT</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="transaction-list">
+              <tr class="empty-table-row">
+                <td colspan="5">
+                  <div class="table-empty">
+                    <span aria-hidden="true">↕</span>
+                    <strong>No transactions yet</strong>
+                    <p>Your income and expenses will show up here.</p>
+                    <button class="text-link-button" type="button" id="empty-add-transaction">Add your first transaction <span aria-hidden="true">→</span></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel savings-panel" id="savings">
+        <div class="panel-header">
+          <div>
+            <p class="section-kicker">YOUR NEXT MILESTONE</p>
+            <h2>Savings goals</h2>
+          </div>
+          <button class="button button-secondary" type="button" id="create-savings-goal">＋ New goal</button>
+        </div>
+        <div class="savings-empty" id="savings-list">
+          <span class="savings-illustration" aria-hidden="true">◎</span>
+          <div>
+            <strong>Give your savings a purpose</strong>
+            <p>Set a target for something important and track your progress along the way.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>© <span id="footer-year">2026</span> MyFunds</span>
+        <span>Made for smarter student money habits <span aria-hidden="true">✦</span></span>
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="modal" tabindex="-1" id="transaction-modal" aria-labelledby="transaction-modal-title">
+    <form class="modal-card" id="transaction-form">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">KEEP YOUR RECORDS UP TO DATE</p>
+          <h2 id="transaction-modal-title">Add transaction</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" autofocus id="close-transaction-modal" aria-label="Close dialog">×</button>
+      </div>
+
+      <fieldset class="transaction-type">
+        <legend>Transaction type</legend>
+        <label><input type="radio" name="type" value="expense" checked> <span>Expense</span></label>
+        <label><input type="radio" name="type" value="income"> <span>Income</span></label>
+      </fieldset>
+
+      <div class="form-field">
+        <label for="transaction-title">Description</label>
+        <input id="transaction-title" name="title" type="text" placeholder="e.g. Lunch, monthly allowance" maxlength="60" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="transaction-amount">Amount (GH₵)</label>
+          <input id="transaction-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+        </div>
+        <div class="form-field">
+          <label for="transaction-category">Category</label>
+          <select id="transaction-category" name="category" required>
+            <option value="">Choose category</option>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Accommodation">Accommodation</option>
+            <option value="Data & airtime">Data &amp; airtime</option>
+            <option value="Education">Education</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Health">Health</option>
+            <option value="Allowance">Allowance</option>
+            <option value="Salary">Salary</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="transaction-date">Date</label>
+        <input id="transaction-date" name="date" type="date" required>
+      </div>
+
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" id="cancel-transaction">Cancel</button>
+        <button class="button button-primary" type="submit">Save transaction</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" tabindex="-1" id="savings-modal" aria-labelledby="savings-modal-title">
+    <form class="modal-card" id="savings-form">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">PLAN FOR SOMETHING YOU WANT</p>
+          <h2 id="savings-modal-title">Create savings goal</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" autofocus id="close-savings-modal" aria-label="Close dialog">×</button>
+      </div>
+
+      <div class="form-field" id="savings-name-field">
+        <label for="savings-name">What are you saving for?</label>
+        <input id="savings-name" name="name" type="text" placeholder="e.g. New laptop, semester fees" maxlength="60">
+      </div>
+
+      <div class="form-field" id="savings-target-field">
+        <label for="savings-target">Savings target (GH₵)</label>
+        <input id="savings-target" name="target" type="number" min="0.01" step="0.01" placeholder="0.00">
+      </div>
+
+      <div class="form-field" id="savings-amount-field" hidden>
+        <label for="savings-amount">Amount to add (GH₵)</label>
+        <input id="savings-amount" name="amount" type="number" min="0.01" step="0.01" placeholder="0.00">
+      </div>
+
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" id="cancel-savings-modal">Cancel</button>
+        <button class="button button-primary" type="submit" id="save-savings-button">Create goal</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <dialog class="modal" tabindex="-1" id="manage-budgets-modal" aria-labelledby="manage-budgets-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">YOUR SPENDING PLAN</p>
+          <h2 id="manage-budgets-title">Manage budgets</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" autofocus id="close-manage-budgets" aria-label="Close dialog">×</button>
+      </div>
+      <div class="budget-manage-list" id="manage-budgets-list"></div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" tabindex="-1" id="budget-modal" aria-labelledby="budget-modal-title">
+    <form class="modal-card" id="budget-form">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">PLAN YOUR MONTHLY SPENDING</p>
+          <h2 id="budget-modal-title">Create a budget</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" autofocus id="close-budget-modal" aria-label="Close dialog">×</button>
+      </div>
+
+      <div class="form-field">
+        <label for="budget-category">Budget category</label>
+        <select id="budget-category" name="category" required>
+          <option value="">Choose category</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Accommodation">Accommodation</option>
+          <option value="Data & airtime">Data &amp; airtime</option>
+          <option value="Education">Education</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Health">Health</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="budget-limit">Monthly limit (GH₵)</label>
+        <input id="budget-limit" name="limit" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+      </div>
+
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" id="cancel-budget-modal">Cancel</button>
+        <button class="button button-primary" type="submit">Save budget</button>
+      </div>
+    </form>
+  </dialog>
+
+
+  <dialog class="modal" tabindex="-1" id="delete-transaction-modal" aria-labelledby="delete-transaction-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">TRANSACTION MANAGEMENT</p>
+          <h2 id="delete-transaction-title">Delete transaction?</h2>
+        </div>
+        <button class="icon-button modal-close" type="button" autofocus id="close-delete-transaction" aria-label="Close dialog">×</button>
+      </div>
+      <p class="delete-warning" id="delete-transaction-message">Are you sure you want to delete this transaction?</p>
+      <p class="delete-note">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" id="cancel-delete-transaction">Cancel</button>
+        <button class="button button-danger" type="button" id="confirm-delete-transaction">Delete transaction</button>
+      </div>
+    </div>
+  </dialog>
+
+</body>
+</html>
